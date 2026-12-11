@@ -1,0 +1,25 @@
+=== SAU KHI SỬA (KIỂM ĐỦ 3 QUY TẮC ĐỔI GIỜ) ===
+
+1) Kiểm tra API trên http://localhost:5191:
+- PATCH /api/bookings/1/reschedule {"startTime":"09:30","endTime":"10:30"}
+  -> 200 {"id":4,"roomId":1,"roomName":"Phòng Sen","owner":"Nam","title":"Họp nhóm tuần","date":"2026-12-14","startTime":"09:30","endTime":"10:30"}
+- GET /api/bookings?owner=Nam (tải lại trang):
+  -> [{"id":4,"title":"Họp nhóm tuần","startTime":"09:30","endTime":"10:30"},{"id":2,"title":"Demo cho khách","startTime":"14:00","endTime":"15:30"}]
+- PATCH /api/bookings/1/reschedule (thử đổi lại lịch cũ đã hủy):
+  -> 404 {"error":"Không tìm thấy"}
+- POST /api/bookings (tạo lịch #5 phòng 1, 2026-12-14, 11:00-12:00):
+  -> 201 {"ok":true}
+- PATCH /api/bookings/4/reschedule {"startTime":"11:30","endTime":"12:30"} (trùng với #5):
+  -> 409 {"error":"Phòng đã có người đặt trong giờ này"}
+- PATCH /api/bookings/4/reschedule {"startTime":"12:00","endTime":"11:00"} (giờ không hợp lệ):
+  -> 400 {"error":"Giờ kết thúc phải sau giờ bắt đầu"}
+
+2) Kết quả npm run show:bookings sau kiểm thử:
+id | room_id | owner | title          | date       | start_time | end_time | cancelled_at
+1  | 1       | Nam   | Họp nhóm tuần  | 2026-12-14 | 09:00      | 10:00    | 2026-12-11T08:23:26.714Z
+2  | 3       | Nam   | Demo cho khách | 2026-12-15 | 14:00      | 15:30    | null
+3  | 2       | Hà    | Phỏng vấn      | 2026-12-14 | 13:30      | 14:30    | null
+4  | 1       | Nam   | Họp nhóm tuần  | 2026-12-14 | 09:30      | 10:30    | null
+5  | 1       | Linh  | Họp kế hoạch   | 2026-12-14 | 11:00      | 12:00    | null
+
+=> Đạt đủ 3 quy tắc: (1) Lưu CSDL & tải lại giữ giờ mới, (2) Không sửa dòng cũ (#1 ghi cancelled_at, tạo dòng mới #4), (3) Trùng giờ cùng phòng cùng ngày báo lỗi 409 và không hủy dòng đang có (#4 vẫn giữ nguyên).

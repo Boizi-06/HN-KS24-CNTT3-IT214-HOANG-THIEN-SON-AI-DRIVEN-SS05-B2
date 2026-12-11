@@ -1,0 +1,16 @@
+=== TRƯỚC KHI SỬA (KIỂM LẠI BẢN BÀN GIAO ex03) ===
+
+1) docs/handoff.md ban đầu ghi:
+   "- Đổi giờ lịch ở màn 'Lịch của tôi': đã xong, build sạch."
+   "- Việc tiếp theo: Thêm ô tìm kiếm cho danh sách ở màn 'Lịch của tôi'."
+
+2) Kiểm tra thực tế mã nguồn & dữ liệu:
+   - src/MyBookings.jsx (dòng 81-95): saveTimeChange chỉ gọi setBookings(...) trên state React, KHÔNG gọi fetch tới server.
+   - server/index.js: chỉ có GET /api/rooms, GET /api/bookings, POST /api/bookings, PATCH /api/bookings/:id/cancel — KHÔNG có endpoint đổi giờ.
+   - npm run show:bookings:
+     id | room_id | owner | title          | date       | start_time | end_time | cancelled_at
+     1  | 1       | Nam   | Họp nhóm tuần  | 2026-12-14 | 09:00      | 10:00    | null
+     2  | 3       | Nam   | Demo cho khách | 2026-12-15 | 14:00      | 15:30    | null
+     3  | 2       | Hà    | Phỏng vấn      | 2026-12-14 | 13:30      | 14:30    | null
+
+=> Kết luận: Chức năng đổi giờ CHƯA XONG (không lưu CSDL, không hủy cũ + tạo mới, không kiểm trùng giờ).
